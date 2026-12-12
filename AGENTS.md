@@ -1,64 +1,39 @@
 # AGENTS.md
 
-## Project
+## Stack and layout
 
-- Interactive calculator in Angular 22 with **standalone components** only (no NgModules).
-- Styling uses **Tailwind CSS utilities**; no UI component libraries (Angular Material, Bootstrap, PrimeNG, CDK, etc.).
-- The button keypad must be a **CSS Grid** (`grid grid-cols-4 ...`).
-- No dependencies beyond Angular and Tailwind unless the user explicitly approves. Do not add state, icon, or component packages for a problem a few lines of TS/CSS solve.
+- Angular 22, standalone components only (no NgModules), signals + `OnPush`, Vitest with jsdom, Tailwind v4 via PostCSS.
+- One flat app in `src/app/`: `App` (`app-root`) is a shell rendering `Calculadora` (`app-calculadora`), which owns all calculator state and math.
+- No UI/component libraries, ESLint config, or CI. Don't add packages for what a few lines of TS/CSS solve.
 
-## Current state
+## Commands
 
-- Unscaffolded: only this file and `.opencode/skills/`. No `package.json`, `angular.json`, `src/`, or Git repo yet. Do not assume an app structure exists.
+- `npm start` — dev server on http://localhost:4200.
+- `npm run build` — production build (the default configuration) into `dist/calculadora`. This is also the only typecheck.
+- `npm test -- --watch=false` — one-shot tests. Bare `npm test` watches in a TTY.
+- Single spec: `npm test -- --watch=false --include=src/app/calculadora.spec.ts` (or `--filter='Calculadora'`).
+- Formatter is Prettier (`.prettierrc`: single quotes, width 100, `angular` parser for HTML) but there is no npm script: `npx prettier --write <files>`.
 
-## Toolchain (verified locally)
+## Code conventions
 
-- Node 24.22.1, npm 11.19.1, Angular CLI 22.2.4 (`ng` on PATH; no local install needed).
+- Angular 2025 naming: `calculadora.ts` / `.html` / `.css` / `.spec.ts` next to each other, class `Calculadora`, no `.component` suffix.
+- Template-facing members are `protected readonly` signals; handlers are named for the action (`calculateResult`, `removeLastDigit`). Keep pure math (`evaluate`, `formatNumber`, `countDigits`) as module-level functions at the bottom of `calculadora.ts`, not in the class.
+- Use `inject()` for DI, `input()` / `output()` / `model()`, and `@if` / `@for` (with `track`) instead of `*ngIf` / `NgClass`.
+- `tsconfig.json` does NOT enable `strict` or `strictTemplates`, despite the skill's "strict mode" wording. Don't assume strict null checks, and don't flip `strict` on casually.
+- Specs rely on Vitest globals (`describe` / `it` / `expect` unimported) via `tsconfig.spec.json`; environment is jsdom.
 
-## Scaffolding (required before any app work)
+## Calculator behavior (tests depend on it)
 
-- From the repo root: `ng new calculadora --directory . --style=tailwind --ssr=false --routing=false --defaults`
-- `--directory .` is required; otherwise the CLI nests the app in `calculadora/calculadora/`.
-- `--style=tailwind` is a valid `ng new` option in Angular 22 that installs and wires Tailwind v4 during scaffolding — no manual PostCSS/`tailwind.config` step.
-- Angular 22 defaults: standalone, Vitest, `--file-name-style-guide=2025`. Do not add `AppModule`, Karma, or `.component`-suffixed files.
+- Operators are typed `'+' | '-' | '*' | '/'`; the template renders `− × ÷`. Tests find buttons by their visible glyph, so changing labels or symbols requires updating `calculadora.spec.ts`.
+- Display is `<output aria-live="polite">`; tests read its `textContent`.
+- Limits: `MAX_DIGITS = 12` input digits, `MAX_PRECISION = 12` output precision. Division by zero / non-finite results show `'Error'`; the next digit press resets. Chained operations evaluate left-to-right as each operator is pressed.
 
-## After scaffolding
+## Styling
 
-- Re-read `package.json` and `angular.json`; they override this file for commands and builder options.
-- `npm start` (`ng serve`), `npm run build`, `npm test`.
-- One spec: `ng test --include=src/app/<name>.spec.ts` (confirm the `unit-test` builder options in `angular.json`; add `--watch=false` for a one-shot run).
+- Tailwind v4 is CSS-first: `src/styles.css` holds only `@import 'tailwindcss';`. No `tailwind.config.*`, no `@apply`.
+- Use v4 names (`bg-linear-to-br`, `rounded-4xl`, `shadow-2xl`), glass tokens already in `calculadora.html`, and state variants (`hover:`, `active:`, `focus-visible:`, `motion-reduce:`). Component `.css` files are intentionally empty; only add CSS for keyframes/selectors utilities can't express.
 
-## Components and file naming
+## Repo-specific resources
 
-- Every component lives under `src/app/`. Keep this small app flat; as it grows, group by feature in lowercase kebab-case folders. Never create `components/`, `services/`, or `directives/` type folders.
-- File names are lowercase kebab-case. A component's files share one base name: `src/app/calculator-display.ts`, `.html`, `.css`, `.spec.ts`.
-- No PascalCase, spaces, or `.component` suffix (Angular 2025 style guide). Class is `CalculatorDisplay`; selector is `app-calculator-display`.
-- One component per file; keep `.spec.ts` next to the code it tests.
-
-## Angular conventions
-
-- Use `inject()` for DI, not constructor parameter injection.
-- Inputs/outputs: `input()`, `output()`, `model()`; declare Angular-initialized properties `readonly`.
-- Mark members read only by the template `protected`; keep the public API minimal.
-- `ChangeDetectionStrategy.OnPush` on every component. Derive state with `computed()`, not getters with logic.
-- Templates: `@if` / `@for` (always `track`) / `@switch`. No `*ngIf`, `*ngFor`, `NgClass`, or `NgStyle`; use `[class.x]` and `[style.x]`.
-- Name handlers for the action (`calculateResult`, not `handleClick`).
-- Keep calculator math out of the component: pure functions in a `*.ts` file (or an injected service). Components present state and forward events.
-- Strict TypeScript, no `any`. Cover division by zero, overflow/too many digits, decimals, and chained operations.
-- Implement lifecycle interfaces (`OnInit`, ...) and keep hooks as one-line delegations to named methods.
-
-## Tailwind
-
-- Style in templates with utilities. `src/styles.css` holds `@import "tailwindcss";` plus design tokens under `@theme`.
-- No `@apply` and no `tailwind.config.*` unless a real need appears (v4 is CSS-first).
-- Component `.css` only for what utilities cannot express (keyframes, complex selectors).
-- Prefer `focus-visible:`, `disabled:`, and `motion-reduce:` variants over hand-written state classes.
-- Don't use arbitrary values when an existing token or scale works.
-
-## Project skill
-
-- Frontend changes should follow `.opencode/skills/frontend-best-practices/SKILL.md` (ID `frontend-best-practices`, e.g. `@frontend-best-practices`). It holds the accessibility, interaction, and testing checklist.
-
-## Notes
-
-- No CI, lint config, `.cursorrules`, or `.github/copilot-instructions.md` exist yet. Don't assume `ng lint` or a formatter is available without checking.
+- UI changes should follow `.opencode/skills/frontend-best-practices/SKILL.md` (skill `frontend-best-practices`); the `inspector` subagent is read-only.
+- `opencode.json` configures the Context7 MCP server, which needs `CONTEXT7_API_KEY` in the environment.
