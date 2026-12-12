@@ -34,17 +34,17 @@ Aplica estas reglas en todo cambio de interfaz de este proyecto (calculadora Ang
 - Usa `@if` / `@for` (con `track`) / `@switch` en lugar de `*ngIf` / `*ngFor`.
 - No dejes texto placeholder, `TODO` ni botones sin funcionalidad en código entregado.
 
-## CSS
+## Estilos con Tailwind
 
-- CSS moderno con custom properties para tokens (colores, espaciado, radios, tipografía) definidos una vez en `:root`.
-- Mobile-first: estilos base para pantallas pequeñas y `@media (min-width: ...)` para ampliar.
-- Keypad con CSS Grid (`display: grid`, `grid-template-columns`, `gap`). No uses tablas ni posicionamiento absoluto para la cuadrícula.
-- Usa `rem` para tipografía y espaciado; `fr`, `min()`, `max()`, `clamp()` para layouts fluidos.
-- Evita `!important`, selectores por ID para estilos, y anidamiento profundo. Prefiere clases con nombres claros.
-- Usa `:focus-visible` para el foco y nunca lo elimines sin sustituto visible.
-- Respeta `@media (prefers-reduced-motion: reduce)` y `prefers-color-scheme` si hay animaciones o temas.
-- Asegura contraste AA (4.5:1 texto normal) y tamaños táctiles mínimos de ~44px en móvil.
-- Estados explícitos: `:hover`, `:active`, `:focus-visible`, `:disabled`. No comuniques información solo con color.
+- Estiliza en la plantilla con utilidades; `src/styles.css` solo contiene `@import "tailwindcss";` y, si hacen falta, tokens en `@theme`.
+- Mobile-first: utilidades base y variantes `sm:`, `md:` para ampliar.
+- Keypad con CSS Grid vía utilidades (`grid grid-cols-4 gap-*`). Nada de tablas ni posicionamiento absoluto para la cuadrícula.
+- Mantén el glass coherente: `bg-white/20`, `border-white/40`, `backdrop-blur-2xl`, `ring-white/30`, `shadow-*-/40`.
+- Usa variantes para los estados (`hover:`, `active:`, `focus-visible:`, `disabled:`, `motion-reduce:`) en lugar de CSS propio.
+- Sin `@apply` ni `tailwind.config.*` (v4 es CSS-first). Usa la escala existente antes que valores arbitrarios (`rounded-4xl`, no `rounded-[2rem]`).
+- Reserva el `.css` del componente para lo que las utilidades no cubren: keyframes, selectores complejos.
+- Asegura contraste AA (4.5:1) y áreas táctiles de ~44px (`h-11` o más).
+- No comuniques información solo con color.
 - Verifica que el layout no se rompa con textos largos, números grandes ni zoom al 200%.
 
 ## TypeScript y calidad
